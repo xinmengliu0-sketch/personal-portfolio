@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人运维手册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #00f5ff;
+            --secondary-color: #7c3aed;
+            --bg-dark: #0a0a0f;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=1920&h=1080&fit=crop') center/cover no-repeat;
+            filter: brightness(0.15) contrast(1.2);
+            z-index: -2;
+            animation: bg-parallax 60s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(10, 10, 15, 0.85) 0%, rgba(124, 58, 237, 0.15) 50%, rgba(0, 245, 255, 0.05) 100%);
+            z-index: -1;
+        }
+
+        @keyframes bg-parallax {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* 粒子背景 */
+        #particlesCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(10, 10, 15, 0.95);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary-color);
+            text-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+        }
+
+        /* 主要内容 */
+        .main-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hero区域 */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1920&h=1080&fit=crop') center/cover no-repeat;
+            filter: brightness(0.25);
+            z-index: -1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(10, 10, 15, 0.9), rgba(124, 58, 237, 0.3));
+            z-index: -1;
+        }
+
+        .hero-container {
+            max-width: 1000px;
+            text-align: center;
+            position: relative;
+        }
+
+        .terminal-window {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
+        }
+
+        .terminal-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27ca3f; }
+
+        .terminal-title {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        .terminal-body {
+            padding: 2rem;
+            text-align: left;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        .terminal-line {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .terminal-prompt {
+            color: var(--primary-color);
+            margin-right: 0.75rem;
+        }
+
+        .terminal-command {
+            color: #ffffff;
+        }
+
+        .terminal-output {
+            color: var(--text-secondary);
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .typing-text {
+            display: inline-block;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid var(--primary-color);
+            animation: typing 3s steps(40, end), blink 0.7s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: var(--primary-color); }
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .stat-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        /* 通用区块样式 */
+        .section {
+            padding: 6rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .title-glow {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-right: 0.75rem;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 案例库 */
+        .category-filters {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+        }
+
+        .cases-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .cases-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .cases-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .case-card {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: cardPulse 4s ease-in-out infinite;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .case-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes cardPulse {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(0, 245, 255, 0.2),
+                            0 0 80px rgba(124, 58, 237, 0.1);
+            }
+        }
+
+        .case-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: var(--primary-color);
+            box-shadow: 0 25px 60px rgba(0, 245, 255, 0.3);
+        }
+
+        .card-glow-effect {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 245, 255, 0.15) 0%, rgba(124, 58, 237, 0.1) 40%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            animation: glowRotate 10s linear infinite;
+        }
+
+        @keyframes glowRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .case-card:hover .card-glow-effect {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            background: rgba(0, 245, 255, 0.15);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+            color: var(--primary-color);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .card-hover-content {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 15, 0.98);
+            padding: 1.5rem;
+            border-radius: 0 0 20px 20px;
+            border-top: 1px solid var(--glass-border);
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 10;
+        }
+
+        .case-card:hover .card-hover-content {
+            display: block;
+            position: relative;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-hover-content h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .card-hover-content h4:first-child {
+            margin-top: 0;
+        }
+
+        .card-hover-content p,
+        .card-hover-content li {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .card-hover-content ul {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        /* 工具库 */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tool-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .tool-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tool-icon {
+            font-size: 2rem;
+        }
+
+        .tool-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .tool-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .tool-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tool-item:hover {
+            background: rgba(0, 245, 255, 0.1);
+        }
+
+        .tool-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-family: 'Consolas', monospace;
+        }
+
+        .tool-desc {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* 巡检规范 */
+        .inspection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .inspection-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .inspection-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .inspection-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .inspection-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .inspection-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .inspection-item {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .inspection-item:hover {
+            background: rgba(0, 245, 255, 0.1);
+        }
+
+        .check-icon {
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        /* 关于我 */
+        .about-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 60vh;
+        }
+
+        .about-text {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem 4rem;
+            backdrop-filter: blur(15px);
+            max-width: 900px;
+            width: 90%;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-text::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 245, 255, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .about-text::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            right: -30%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .about-text h3 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .about-text h3::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), transparent);
+            max-width: 100px;
+        }
+
+        .about-text p {
+            color: var(--text-secondary);
+            margin-bottom: 1.75rem;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+            text-align: justify;
+        }
+
+        .about-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+            position: relative;
+            z-index: 1;
+        }
+
+        .skill-tag {
+            padding: 0.75rem 1.5rem;
+            background: rgba(124, 58, 237, 0.15);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            color: #a855f7;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .skill-tag:hover {
+            background: rgba(124, 58, 237, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .about-text {
+                padding: 2rem 1.5rem;
+                width: 95%;
+                min-height: auto;
+            }
+
+            .about-text h3 {
+                font-size: 1.5rem;
+            }
+
+            .about-text p {
+                font-size: 1rem;
+            }
+
+            .skill-tag {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        .contact-info {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .contact-item {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+        }
+
+        .contact-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+        }
+
+        .contact-text {
+            flex: 1;
+        }
+
+        .contact-text h4 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .contact-text p {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* FAQ模块 */
+        .faq-section {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .faq-categories {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .faq-category-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .faq-category-btn:hover,
+        .faq-category-btn.active {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.4);
+        }
+
+        .faq-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1.25rem 0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: var(--primary-color);
+        }
+
+        .faq-toggle {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .faq-toggle.rotated {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .faq-answer.active {
+            max-height: 500px;
+            padding-top: 1rem;
+        }
+
+        .faq-answer ul {
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .faq-answer li {
+            margin-bottom: 0.5rem;
+        }
+
+        
+
+        /* 系统监控仪表盘 */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 245, 255, 0.15);
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 245, 255, 0.1) 0%, transparent 70%);
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+            animation: status-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes status-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 环形进度条 */
+        .ring-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--primary-color) 0%,
+                var(--primary-color) var(--ring-progress),
+                rgba(124, 58, 237, 0.2) var(--ring-progress),
+                rgba(124, 58, 237, 0.2) 100%
+            );
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: ring-rotate 10s linear infinite;
+            filter: drop-shadow(0 0 20px rgba(0, 245, 255, 0.3));
+        }
+
+        @keyframes ring-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .ring-inner {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ring-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .ring-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* 进度条 */
+        .progress-container {
+            margin-top: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(124, 58, 237, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #7c3aed);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* 网络流量图表 */
+        .chart-container {
+            height: 120px;
+            position: relative;
+            z-index: 1;
+            margin-top: 1rem;
+        }
+
+        .chart-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 数据流效果 */
+        .data-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .data-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem;
+            background: rgba(0, 245, 255, 0.05);
+            border-radius: 8px;
+            animation: data-fade 3s ease-in-out infinite;
+        }
+
+        .data-item:nth-child(2) { animation-delay: 0.5s; }
+        .data-item:nth-child(3) { animation-delay: 1s; }
+        .data-item:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes data-fade {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .data-icon {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            margin-right: 0.75rem;
+            box-shadow: 0 0 8px var(--primary-color);
+        }
+
+        .data-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        .data-value {
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* 系统状态网格 */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(0, 245, 255, 0.05);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .status-item:hover {
+            background: rgba(0, 245, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .status-icon {
+            font-size: 1.25rem;
+            margin-right: 0.75rem;
+        }
+
+        .status-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .status-value {
+            font-size: 0.9rem;
+            color: #00ff88;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 粒子背景 -->
+    <canvas id="particlesCanvas"></canvas>
+
+    <!-- 导航栏 -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <span>个人运维手册</span>
+            </div>
+            <ul class="nav-links">
+                <li><span class="nav-link active" data-section="faq">常见问题</span></li>
+                <li><span class="nav-link" data-section="cases">故障案例</span></li>
+                <li><span class="nav-link" data-section="tools">工具库</span></li>
+                <li><span class="nav-link" data-section="inspection">巡检规范</span></li>
+                <li><span class="nav-link" data-section="dashboard">监控仪表盘</span></li>
+                <li><span class="nav-link" data-section="about">关于我</span></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="main-content">
+        <!-- 常见问题解答 -->
+        <section id="faq" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-glow">❓</span>
+                    常见问题解答
+                </h2>
+                <p class="section-desc">收集整理用户最常遇到的问题，快速找到解决方案</p>
+            </div>
+            
+            <div class="faq-section">
+                <div class="faq-categories">
+                    <button class="faq-category-btn active" data-faq-category="all">全部问题</button>
+                    <button class="faq-category-btn" data-faq-category="system">系统问题</button>
+                    <button class="faq-category-btn" data-faq-category="network">网络问题</button>
+                    <button class="faq-category-btn" data-faq-category="software">软件问题</button>
+                    <button class="faq-category-btn" data-faq-category="peripheral">外设问题</button>
+                    <button class="faq-category-btn" data-faq-category="account">账户权限</button>
+                </div>
+                
+                <div class="faq-content" id="faqContent">
+                    <!-- FAQ内容将通过JS动态添加 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 故障案例库 -->
+        <section id="cases" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-glow">🔧</span>
+                    故障案例库
+                </h2>
+                <p class="section-desc">精选真实故障案例，沉淀实战经验</p>
+            </div>
+            
+            <div class="category-filters">
+                <button class="filter-btn active" data-category="all">全部</button>
+                <button class="filter-btn" data-category="system">系统故障</button>
+                <button class="filter-btn" data-category="network">网络故障</button>
+                <button class="filter-btn" data-category="peripheral">外设故障</button>
+                <button class="filter-btn" data-category="software">软件故障</button>
+            </div>
+
+            <div class="cases-grid" id="casesGrid">
+                <!-- 案例卡片将通过JS动态添加 -->
+            </div>
+        </section>
+
+        <!-- 运维工具库 -->
+        <section id="tools" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-glow">⚙️</span>
+                    运维工具库
+                </h2>
+                <p class="section-desc">精选高效运维工具，提升工作效率</p>
+            </div>
+            <div class="tools-grid" id="toolsGrid">
+                <!-- 工具卡片将通过JS动态添加 -->
+            </div>
+        </section>
+
+        <!-- 巡检规范 -->
+        <section id="inspection" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-glow">📋</span>
+                    巡检规范
+                </h2>
+                <p class="section-desc">标准化运维流程，确保系统稳定</p>
+            </div>
+            <div class="inspection-grid" id="inspectionGrid">
+                <!-- 巡检卡片将通过JS动态添加 -->
+            </div>
+        </section>
+
+        <!-- 系统监控仪表盘 -->
+        <section id="dashboard" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-glow">📊</span>
+                    系统监控仪表盘
+                </h2>
+                <p class="section-desc">实时监控系统状态，展示运维数据可视化</p>
+            </div>
+            
+            <div class="dashboard-container" id="dashboardContainer">
+                <!-- CPU使用率 -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-title">CPU 使用率</span>
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="ring-container">
+                        <div class="ring" id="cpuRing">
+                            <div class="ring-inner">
+                                <div class="ring-value" id="cpuValue">0%</div>
+                                <div class="ring-label">处理器</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="cpuProgress"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>核心: 8</span>
+                            <span id="cpuTemp">温度: 45°C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 内存使用率 -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-title">内存使用率</span>
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="ring-container">
+                        <div class="ring" id="memRing">
+                            <div class="ring-inner">
+                                <div class="ring-value" id="memValue">0%</div>
+                                <div class="ring-label">内存</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="memProgress"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>总: 32 GB</span>
+                            <span id="memUsed">已用: 0 GB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 磁盘使用率 -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-title">磁盘使用率</span>
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="ring-container">
+                        <div class="ring" id="diskRing">
+                            <div class="ring-inner">
+                                <div class="ring-value" id="diskValue">0%</div>
+                                <div class="ring-label">磁盘</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="diskProgress"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>C:\: 512 GB</span>
+                            <span id="diskFree">可用: 0 GB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 网络流量 -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-title">网络流量</span>
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="networkChart" class="chart-canvas"></canvas>
+                    </div>
+                    <div class="data-flow">
+                        <div class="data-item">
+                            <div class="data-icon"></div>
+                            <span class="data-text">上传速度</span>
+                            <span class="data-value" id="uploadSpeed">0 KB/s</span>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-icon"></div>
+                            <span class="data-text">下载速度</span>
+                            <span class="data-value" id="downloadSpeed">0 KB/s</span>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-icon"></div>
+                            <span class="data-text">延迟</span>
+                            <span class="data-value" id="networkLatency">0 ms</span>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-icon"></div>
+                            <span class="data-text">连接状态</span>
+                            <span class="data-value">已连接</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 系统状态 -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-title">系统状态</span>
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="status-icon">🖥️</span>
+                            <div>
+                                <div class="status-text">操作系统</div>
+                                <div class="status-value">Windows 11</div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-icon">🔧</span>
+                            <div>
+                                <div class="status-text">运行时间</div>
+                                <div class="status-value" id="uptime">00:00:00</div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-icon">👥</span>
+                            <div>
+                                <div class="status-text">当前用户</div>
+                                <div class="status-value">Admin</div>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-icon">🌐</span>
+                            <div>
+                                <div class="status-text">IP地址</div>
+                                <div class="status-value">192.168.1.100</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 服务状态 -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <span class="card-title">服务状态</span>
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="data-flow">
+                        <div class="data-item">
+                            <div class="data-icon"></div>
+                            <span class="data-text">Print Spooler</span>
+                            <span class="data-value" style="color: #00ff88;">运行中</span>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-icon"></div>
+                            <span class="data-text">Windows Update</span>
+                            <span class="data-value" style="color: #00ff88;">运行中</span>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-icon"></div>
+                            <span class="data-text">DNS Client</span>
+                            <span class="data-value" style="color: #00ff88;">运行中</span>
+                        </div>
+                        <div class="data-item">
+                            <div class="data-icon"></div>
+                            <span class="data-text">Remote Registry</span>
+                            <span class="data-value" style="color: #ffaa00;">已停止</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 关于我 -->
+        <section id="about" class="section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-glow">👤</span>
+                    关于我
+                </h2>
+            </div>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>个人简介</h3>
+                    <p>对信息技术领域的新技术发展保持高度敏感性，尤其专注于主动学习和研究AI在运维领域的各类应用场景与实践案例。</p>
+                    <p>具备熟练运用AI工具解决复杂运维问题的能力，能够通过技术手段优化工作流程并显著提升整体工作效率。</p>
+                    <p>拥有扎实的故障分析与排查能力，结合快速学习能力，能够迅速掌握新知识和技能并应用于实际工作场景。</p>
+                    <div class="about-skills">
+                        <span class="skill-tag">Windows 10/11</span>
+                        <span class="skill-tag">ChatGPT (对话式AI)</span>
+                        <span class="skill-tag">Claude (企业AI)</span>
+                        <span class="skill-tag">Gemini (多模态AI)</span>
+                        <span class="skill-tag">CoPilot (AI编程)</span>
+                        <span class="skill-tag">故障排查</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ==========================================
+        // 数据定义
+        // ==========================================
+
+        // 故障案例数据
+        const casesData = [
+            {
+                category: 'system',
+                icon: '💻',
+                title: 'Windows 11蓝屏深度排查',
+                desc: '分析dump文件定位NVMe驱动冲突，解决高频蓝屏问题',
+                tags: ['BSOD', '驱动'],
+                content: `<h4>问题分析</h4><p>Windows 11蓝屏通常由硬件驱动、系统文件损坏、内存问题或软件冲突引起。常见错误代码包括IRQL_NOT_LESS_OR_EQUAL、PAGE_FAULT_IN_NONPAGED_AREA、SYSTEM_SERVICE_EXCEPTION等。本案例中用户反馈每天蓝屏3-5次，严重影响工作。</p><h4>排查步骤</h4><ul><li>收集蓝屏信息，查看事件查看器中的系统日志，定位崩溃时间点</li><li>启用内存转储，确保系统配置完整内存转储（系统属性→高级→启动和故障恢复）</li><li>分析dump文件，使用WinDbg打开C:\\Windows\\memory.dmp</li><li>执行!analyze -v自动分析故障原因，识别出nvme.sys驱动异常</li><li>定位故障驱动，通过堆栈跟踪确定问题模块为Intel Rapid Storage Technology驱动</li></ul><h4>解决方案</h4><ul><li>更新NVMe驱动：访问主板厂商官网下载最新芯片组驱动</li><li>禁用冲突软件：通过msconfig禁用第三方杀毒软件进行测试</li><li>运行系统文件检查：执行sfc /scannow修复损坏文件</li><li>修复系统映像：执行DISM /Online /Cleanup-Image /RestoreHealth</li><li>更新BIOS：访问主板厂商官网下载最新固件版本</li><li>临时禁用快速启动：控制面板→电源选项→选择电源按钮的功能</li></ul><h4>预防措施</h4><ul><li>定期更新硬件驱动，尤其是存储控制器驱动</li><li>启用Windows更新，保持系统补丁最新</li><li>定期检查系统日志，及时发现潜在问题</li><li>配置监控告警，异常时及时通知管理员</li></ul>`
+            },
+            {
+                category: 'network',
+                icon: '🌐',
+                title: '企业VPN连接失败',
+                desc: '排查证书过期与防火墙规则，恢复远程办公连接',
+                tags: ['VPN', '证书'],
+                content: `<h4>问题分析</h4><p>企业VPN连接失败通常由证书过期、防火墙规则、网络连接或客户端配置错误引起。本案例中远程办公员工反馈无法连接公司VPN，报错"证书验证失败"。</p><h4>排查步骤</h4><ul><li>检查VPN客户端日志，确认错误代码和详细信息</li><li>验证VPN服务器证书有效期，发现SSL证书已过期2天</li><li>检查防火墙规则，确认UDP 500、4500端口是否开放</li><li>测试网络连通性，确认客户端能访问VPN服务器</li><li>检查系统时间，确保与域控制器时间同步</li></ul><h4>解决方案</h4><ul><li>更新VPN服务器证书：从CA申请新证书并安装</li><li>配置防火墙规则：允许UDP 500、4500端口入站</li><li>更新VPN客户端：卸载旧版本，安装最新软件</li><li>重置网络适配器：执行netsh winsock reset和netsh int ip reset</li><li>验证时间同步：执行w32tm /resync强制同步时间</li><li>重新导入根证书：确保客户端信任CA证书</li></ul><h4>预防措施</h4><ul><li>设置证书过期提醒，提前30天通知管理员</li><li>定期检查防火墙规则，确保必要端口开放</li><li>配置NTP时间同步，避免证书验证失败</li><li>维护VPN客户端版本管理，定期推送更新</li></ul>`
+            },
+            {
+                category: 'peripheral',
+                icon: '🖨️',
+                title: '网络打印机共享故障',
+                desc: '解决SMB协议权限问题，恢复打印服务',
+                tags: ['打印机', 'SMB'],
+                content: `<h4>问题分析</h4><p>网络打印机共享故障通常涉及SMB协议配置、权限设置、打印队列问题等。本案例中多个用户反馈无法连接网络打印机，提示"无法访问共享资源"。</p><h4>排查步骤</h4><ul><li>检查Print Spooler服务状态，发现服务已停止</li><li>查看系统日志，发现打印队列中有大量失败任务</li><li>验证SMB协议配置，发现SMB 1.0已被禁用</li><li>检查打印机权限，确认用户账户是否在权限列表中</li><li>测试打印机服务器连通性，确认网络正常</li></ul><h4>解决方案</h4><ul><li>重启Print Spooler服务：services.msc中重启并设置自动启动</li><li>清理打印队列：停止服务后删除C:\\Windows\\System32\\spool\\PRINTERS下的所有文件</li><li>启用SMB 1.0：控制面板→程序和功能→启用或关闭Windows功能</li><li>验证权限：在打印机属性中添加Authenticated Users组</li><li>重新添加打印机：通过网络路径重新连接</li><li>更新打印机驱动：从厂商官网下载最新驱动</li></ul><h4>预防措施</h4><ul><li>定期清理打印队列，避免任务堆积</li><li>监控Print Spooler服务状态，异常时自动重启</li><li>保持打印机驱动最新，定期检查更新</li><li>备份打印机配置，便于快速恢复</li></ul>`
+            },
+            {
+                category: 'software',
+                icon: '📊',
+                title: 'Office批量激活失败',
+                desc: '修复KMS服务器连接问题，完成企业Office激活',
+                tags: ['Office', 'KMS'],
+                content: `<h4>问题分析</h4><p>企业Office批量激活失败通常涉及KMS服务器配置、DNS解析、防火墙规则等。本案例中新部署的Windows终端无法激活Office 365，报错"无法连接到KMS服务器"。</p><h4>排查步骤</h4><ul><li>检查KMS服务器状态，确认服务运行正常</li><li>验证DNS记录，确认_vlmcs._tcp SRV记录正确配置</li><li>测试网络连通性，确认客户端能访问KMS服务器1688端口</li><li>检查防火墙规则，确认TCP 1688端口开放</li><li>执行slmgr /dli查看当前激活状态</li></ul><h4>解决方案</h4><ul><li>配置KMS服务器地址：cscript ospp.vbs /sethst:kmsserver.domain.com</li><li>设置KMS端口：cscript ospp.vbs /setprt:1688</li><li>强制激活：cscript ospp.vbs /act</li><li>验证激活状态：cscript ospp.vbs /dstatus</li><li>重启Office应用，确认激活成功</li><li>配置DNS自动发现：添加_vlmcs._tcp SRV记录</li></ul><h4>预防措施</h4><ul><li>监控KMS服务器状态，确保服务正常运行</li><li>设置DNS自动发现，简化客户端配置</li><li>定期检查激活状态，及时发现问题</li><li>维护KMS服务器证书，确保有效期</li></ul>`
+            },
+            {
+                category: 'system',
+                icon: '🔄',
+                title: '系统启动缓慢优化',
+                desc: '分析启动项和服务，将启动时间从5分钟优化到30秒',
+                tags: ['优化', '启动项'],
+                content: `<h4>问题分析</h4><p>系统启动缓慢通常由过多启动项、服务延迟、磁盘问题或驱动冲突引起。本案例中用户反馈Windows 11启动需要5分钟以上，严重影响工作效率。</p><h4>排查步骤</h4><ul><li>使用任务管理器查看启动项，发现有30+个程序自动启动</li><li>查看事件查看器，定位启动延迟的具体服务</li><li>检查磁盘健康状态，使用CrystalDiskInfo验证SSD状态</li><li>分析启动日志，使用xbootmgr生成启动分析报告</li><li>检查驱动程序，发现多个过时驱动</li></ul><h4>解决方案</h4><ul><li>禁用不必要的启动项：任务管理器→启动→禁用非必要程序</li><li>优化服务启动类型：将非关键服务改为手动或延迟启动</li><li>清理系统：运行磁盘清理，删除临时文件和回收站</li><li>优化SSD：执行优化驱动器，确保TRIM已启用</li><li>更新驱动：更新主板、显卡、芯片组等关键驱动</li><li>修复系统文件：执行sfc /scannow</li><li>禁用快速启动：减少启动时间但牺牲快速恢复功能</li></ul><h4>预防措施</h4><ul><li>定期清理启动项，避免软件自动添加</li><li>保持驱动最新，定期检查更新</li><li>定期优化磁盘，保持系统性能</li><li>监控启动时间，设置告警阈值</li></ul>`
+            },
+            {
+                category: 'network',
+                icon: '🔒',
+                title: '域策略应用失败',
+                desc: '排查组策略冲突，解决用户登录延迟问题',
+                tags: ['AD', 'GPO'],
+                content: `<h4>问题分析</h4><p>域策略应用失败通常由网络问题、权限不足、策略冲突或复制延迟引起。本案例中用户登录域时出现2-3分钟延迟，影响工作效率。</p><h4>排查步骤</h4><ul><li>执行gpresult /h report.html生成组策略报告</li><li>检查事件查看器，查找组策略相关错误</li><li>验证DNS解析，确保正确解析域控制器</li><li>检查网络连接，确认客户端与域控制器连通性</li><li>检查策略权限，确认Authenticated Users有读取权限</li><li>使用GPMC分析策略继承和冲突</li></ul><h4>解决方案</h4><ul><li>强制更新组策略：gpupdate /force /boot</li><li>清理策略缓存：删除C:\\Windows\\System32\\GroupPolicy和C:\\Windows\\System32\\GroupPolicyUsers</li><li>验证DNS解析：执行nslookup dc.domain.com</li><li>检查策略权限：在GPMC中验证Authenticated Users权限</li><li>修复策略冲突：使用GPMC的策略建模和结果集工具</li><li>检查AD复制状态：执行repadmin /showrepl验证复制健康</li><li>调整策略刷新间隔：根据网络情况调整默认刷新时间</li></ul><h4>预防措施</h4><ul><li>定期检查AD复制状态，确保复制正常</li><li>监控组策略应用时间，设置告警</li><li>规范策略管理，避免过多嵌套策略</li><li>定期清理无效策略，保持策略整洁</li></ul>`
+            },
+            {
+                category: 'system',
+                icon: '🔑',
+                title: '用户权限不足问题',
+                desc: '普通用户无法执行特定操作，配置正确权限',
+                tags: ['权限', 'UAC'],
+                content: `<h4>问题分析</h4><p>用户权限不足问题通常涉及UAC设置、组策略配置、本地管理员权限或NTFS权限。本案例中普通用户无法安装软件、修改系统设置，影响日常工作。</p><h4>排查步骤</h4><ul><li>检查用户账户类型，确认是否为普通用户</li><li>查看UAC设置，确认用户控制级别</li><li>检查本地管理员组，确认用户是否在组中</li><li>验证NTFS权限，确认用户对目标文件/文件夹的权限</li><li>检查组策略，确认是否有受限权限策略应用</li></ul><h4>解决方案</h4><ul><li>提升用户权限：将用户添加到本地管理员组</li><li>调整UAC设置：控制面板→用户账户→更改用户账户控制设置</li><li>配置NTFS权限：在文件/文件夹属性中设置正确权限</li><li>创建受限权限策略：使用组策略限制特定操作</li><li>使用RunAs命令：临时以管理员身份运行程序</li><li>配置AppLocker：限制未授权软件运行</li></ul><h4>最佳实践</h4><ul><li>遵循最小权限原则，仅授予必要权限</li><li>使用组策略集中管理权限</li><li>定期审计权限，清理不必要的权限</li><li>记录权限变更，便于追溯</li></ul>`
+            },
+            {
+                category: 'software',
+                icon: '⚠️',
+                title: '软件兼容性问题',
+                desc: '旧版软件在Windows 11上无法运行',
+                tags: ['兼容性', 'Win11'],
+                content: `<h4>问题分析</h4><p>软件兼容性问题通常由操作系统版本差异、API变更、安全设置或驱动问题引起。本案例中企业内部开发的旧版ERP客户端在Windows 11上无法启动。</p><h4>排查步骤</h4><ul><li>查看应用程序事件日志，定位具体错误信息</li><li>尝试以兼容模式运行，测试不同Windows版本</li><li>检查依赖项，确认所需的运行时库已安装</li><li>验证权限，确认程序有足够权限运行</li><li>检查是否有已知兼容性问题，查阅厂商文档</li></ul><h4>解决方案</h4><ul><li>设置程序兼容性模式：右键属性→兼容性→以兼容模式运行</li><li>以管理员身份运行：勾选"以管理员身份运行此程序"</li><li>安装兼容补丁：联系软件厂商获取Windows 11兼容补丁</li><li>安装必要的运行时库：如.NET Framework、VC++ Redistributable</li><li>使用虚拟机：在Hyper-V或VMware中运行旧版系统</li><li>寻找替代方案：评估升级或替换软件</li><li>使用Application Compatibility Toolkit：创建兼容性修复</li></ul><h4>预防措施</h4><ul><li>在升级前进行兼容性测试</li><li>维护软件清单，跟踪兼容性状态</li><li>制定迁移计划，逐步升级受影响的软件</li><li>建立兼容性测试环境</li></ul>`
+            },
+            {
+                category: 'network',
+                icon: '📶',
+                title: 'WiFi连接不稳定',
+                desc: '无线网络频繁断开，优化连接稳定性',
+                tags: ['WiFi', '网络'],
+                content: `<h4>问题分析</h4><p>WiFi连接不稳定通常由驱动问题、信号干扰、信道冲突或电源管理设置引起。本案例中办公室WiFi频繁断开，影响无线办公体验。</p><h4>排查步骤</h4><ul><li>检查无线网卡驱动版本，确认是否需要更新</li><li>使用WiFi分析工具，检测信道使用情况</li><li>检查路由器设置，确认信道和功率设置</li><li>测试不同位置信号强度，定位信号盲区</li><li>检查电源管理设置，确认无线网卡是否被省电模式影响</li></ul><h4>解决方案</h4><ul><li>更新无线网卡驱动：访问厂商官网下载最新驱动</li><li>切换WiFi信道：选择干扰较少的信道（如1、6、11）</li><li>配置路由器：启用802.11n/ac，调整传输功率</li><li>调整电源管理：在设备管理器中禁用省电模式</li><li>增加AP覆盖：在信号盲区添加无线中继器或AP</li><li>更新路由器固件：访问厂商官网下载最新固件</li><li>使用5GHz频段：减少干扰，提供更稳定的连接</li></ul><h4>预防措施</h4><ul><li>定期更新无线网卡驱动和路由器固件</li><li>定期扫描WiFi信道，选择最优信道</li><li>监控WiFi连接状态，设置断开告警</li><li>规划无线网络布局，确保覆盖均匀</li></ul>`
+            },
+            {
+                category: 'peripheral',
+                icon: '🖱️',
+                title: 'USB设备无法识别',
+                desc: 'U盘/移动硬盘插入后无响应',
+                tags: ['USB', '外设'],
+                content: `<h4>问题分析</h4><p>USB设备无法识别通常由端口故障、驱动问题、供电不足或设备本身故障引起。本案例中用户插入U盘后系统无任何反应。</p><h4>排查步骤</h4><ul><li>更换USB端口测试，确认是否为端口问题</li><li>检查设备管理器，查看是否有未知设备或黄色感叹号</li><li>尝试其他USB设备，确认是否为设备本身问题</li><li>检查USB选择性挂起设置，确认是否影响设备检测</li><li>查看系统日志，定位USB相关错误</li></ul><h4>解决方案</h4><ul><li>更换USB端口：尝试不同的USB端口，优先使用主板后置端口</li><li>更新USB驱动程序：在设备管理器中更新通用串行总线控制器驱动</li><li>重启USB相关服务：重启USB Mass Storage Device服务</li><li>检查设备管理器：卸载未知设备并重新扫描硬件</li><li>使用Disk Management：初始化新设备或分配驱动器号</li><li>禁用USB选择性挂起：电源选项→高级设置→禁用USB选择性挂起</li><li>测试其他设备：确认是否为U盘本身故障</li></ul><h4>预防措施</h4><ul><li>定期更新芯片组和USB驱动</li><li>正确插拔USB设备，避免热插拔损坏</li><li>使用高质量USB设备，避免廉价劣质产品</li><li>定期清理USB端口，保持接触良好</li></ul>`
+            },
+            {
+                category: 'software',
+                icon: '📧',
+                title: 'Outlook邮件同步失败',
+                desc: 'Exchange邮箱无法同步，修复OST文件与配置',
+                tags: ['Outlook', 'Exchange'],
+                content: `<h4>问题分析</h4><p>Outlook邮件同步失败通常由网络问题、OST文件损坏、Exchange服务器问题或配置错误引起。本案例中用户反馈Outlook无法接收新邮件，同步状态显示"已断开连接"。</p><h4>排查步骤</h4><ul><li>检查网络连接，确认能访问Exchange服务器</li><li>测试Exchange ActiveSync连接，使用Microsoft Remote Connectivity Analyzer</li><li>检查OST文件大小，确认是否超过限制</li><li>查看Outlook日志，定位同步错误</li><li>验证账户配置，确认Exchange服务器地址正确</li></ul><h4>解决方案</h4><ul><li>重建OST文件：关闭Outlook，重命名OST文件（通常在%localappdata%\\Microsoft\\Outlook\\），重启Outlook重建</li><li>修复OST文件：使用scanpst.exe（位于Office安装目录）修复损坏的OST</li><li>重新配置邮箱：删除旧配置文件，创建新配置文件</li><li>更新Outlook：安装最新Office更新和补丁</li><li>验证账户设置：确认Exchange服务器地址和端口配置正确</li><li>检查网络连接：执行ping和telnet测试Exchange服务器</li><li>增加OST文件大小限制：通过注册表修改最大文件大小</li></ul><h4>预防措施</h4><ul><li>定期清理邮件，控制OST文件大小</li><li>启用自动存档，归档旧邮件</li><li>定期更新Office，保持补丁最新</li><li>备份OST文件，便于恢复</li></ul>`
+            },
+            {
+                category: 'system',
+                icon: '🔴',
+                title: 'Windows更新失败回滚',
+                desc: 'KB更新安装失败导致系统异常，安全回滚并重新部署',
+                tags: ['Windows Update', '回滚'],
+                content: `<h4>问题分析</h4><p>Windows更新失败可能导致系统不稳定、应用程序崩溃或无法启动。本案例中安装KB5030300更新后系统无法正常启动，进入修复模式。</p><h4>排查步骤</h4><ul><li>进入WinRE，查看修复选项</li><li>检查更新历史，确认失败的更新包</li><li>查看系统日志，定位更新失败原因</li><li>测试安全模式启动，确认是否能进入系统</li><li>检查系统完整性，执行sfc和DISM</li></ul><h4>解决方案</h4><ul><li>进入WinRE：开机时按F8或使用安装介质启动</li><li>卸载问题更新：在控制面板→程序→查看已安装的更新中卸载</li><li>清理更新缓存：停止Windows Update服务，删除SoftwareDistribution目录</li><li>修复系统：执行DISM /Online /Cleanup-Image /RestoreHealth</li><li>重新部署更新：使用WSUS或手动下载更新包</li><li>禁用自动更新：临时禁用自动更新，待问题解决后重新启用</li><li>使用系统还原：恢复到更新前的还原点</li></ul><h4>预防措施</h4><ul><li>在测试环境验证更新后再部署到生产环境</li><li>设置更新延迟，延迟更新部署时间</li><li>创建系统还原点，便于快速恢复</li><li>监控更新状态，及时发现失败更新</li></ul>`
+            }
+        ];
+
+        // 工具库数据
+        const toolsData = [
+            {
+                icon: '🖥️',
+                title: '系统工具',
+                items: [
+                    { name: 'msinfo32', desc: '系统信息' },
+                    { name: 'eventvwr', desc: '事件查看器' },
+                    { name: 'services.msc', desc: '服务管理' },
+                    { name: 'taskmgr', desc: '任务管理器' },
+                    { name: 'diskmgmt.msc', desc: '磁盘管理' },
+                    { name: 'devmgmt.msc', desc: '设备管理器' }
+                ]
+            },
+            {
+                icon: '🌐',
+                title: '网络命令',
+                items: [
+                    { name: 'ipconfig /all', desc: '完整网络配置' },
+                    { name: 'ping -t', desc: '持续ping测试' },
+                    { name: 'tracert', desc: '路由追踪' },
+                    { name: 'netstat -ano', desc: '端口+进程ID' },
+                    { name: 'nslookup', desc: 'DNS查询' },
+                    { name: 'netsh', desc: '网络配置工具' }
+                ]
+            },
+            {
+                icon: '📝',
+                title: '命令提示符',
+                items: [
+                    { name: 'sfc /scannow', desc: '系统文件检查' },
+                    { name: 'DISM', desc: '系统映像修复' },
+                    { name: 'chkdsk', desc: '磁盘检查' },
+                    { name: 'gpupdate /force', desc: '强制更新组策略' },
+                    { name: 'shutdown', desc: '关机重启命令' },
+                    { name: 'taskkill', desc: '结束进程' }
+                ]
+            },
+            {
+                icon: '💻',
+                title: 'PowerShell',
+                items: [
+                    { name: 'Get-Service', desc: '获取服务列表' },
+                    { name: 'Get-Process', desc: '获取进程列表' },
+                    { name: 'Get-WinEvent', desc: '获取事件日志' },
+                    { name: 'Test-Connection', desc: '网络连接测试' },
+                    { name: 'Install-Module', desc: '安装模块' },
+                    { name: 'Invoke-Command', desc: '远程执行命令' }
+                ]
+            },
+            {
+                icon: '🚀',
+                title: '部署工具',
+                items: [
+                    { name: 'PDQ Deploy', desc: '软件批量部署' },
+                    { name: 'SCCM', desc: '系统中心配置' },
+                    { name: 'Intune', desc: '云端设备管理' },
+                    { name: 'MDT', desc: '微软部署工具包' },
+                    { name: 'WSUS', desc: '更新服务' },
+                    { name: 'WDS', desc: 'Windows部署服务' }
+                ]
+            },
+            {
+                icon: '🔗',
+                title: '远程工具',
+                items: [
+                    { name: 'TeamViewer', desc: '远程协助' },
+                    { name: 'AnyDesk', desc: '远程桌面' },
+                    { name: 'VNC', desc: '虚拟网络计算' },
+                    { name: 'RDP', desc: '远程桌面协议' },
+                    { name: 'SSH', desc: '安全Shell' },
+                    { name: 'PowerShell Remoting', desc: '远程管理' }
+                ]
+            }
+        ];
+
+        // 巡检规范数据
+        const inspectionData = [
+            {
+                icon: '☀️',
+                title: '每日巡检',
+                items: [
+                    '服务器状态检查',
+                    '系统日志分析',
+                    '磁盘空间监控',
+                    '网络连通性测试',
+                    '备份状态验证',
+                    '安全事件检查'
+                ]
+            },
+            {
+                icon: '📅',
+                title: '每周巡检',
+                items: [
+                    'Windows更新检查',
+                    '病毒库更新',
+                    '组策略审计',
+                    '防火墙规则检查',
+                    '性能分析',
+                    '磁盘碎片整理'
+                ]
+            },
+            {
+                icon: '📆',
+                title: '每月巡检',
+                items: [
+                    '漏洞扫描',
+                    '备份验证',
+                    '硬件健康检查',
+                    '用户权限审计',
+                    '系统优化',
+                    '报告生成'
+                ]
+            }
+        ];
+
+        // FAQ数据
+        const faqData = [
+            {
+                category: 'system',
+                question: 'Windows系统无法启动怎么办？',
+                answer: '如果Windows系统无法启动，请尝试以下步骤：<ul><li>尝试安全模式启动：开机时按F8键进入安全模式</li><li>使用系统修复工具：进入WinRE模式进行修复</li><li>检查硬件连接：确保硬盘、内存等硬件连接正常</li><li>执行系统文件检查：在命令提示符中运行sfc /scannow</li><li>尝试系统还原：恢复到最近的系统还原点</li></ul>'
+            },
+            {
+                category: 'system',
+                question: '如何解决Windows更新失败问题？',
+                answer: 'Windows更新失败通常可以通过以下方法解决：<ul><li>清理更新缓存：停止Windows Update服务，删除SoftwareDistribution目录</li><li>修复系统映像：执行DISM /Online /Cleanup-Image /RestoreHealth</li><li>检查网络连接：确保网络稳定，能访问微软更新服务器</li><li>卸载冲突更新：在控制面板中卸载最近安装的更新</li><li>手动下载更新：从微软官网手动下载并安装更新包</li></ul>'
+            },
+            {
+                category: 'system',
+                question: '系统运行缓慢如何优化？',
+                answer: '优化系统性能可以从以下几个方面入手：<ul><li>清理启动项：禁用不必要的开机自启程序</li><li>优化服务：将非关键服务设置为手动启动</li><li>清理磁盘：运行磁盘清理工具，删除临时文件</li><li>检查病毒：使用杀毒软件进行全面扫描</li><li>更新驱动：确保硬件驱动都是最新版本</li><li>升级硬件：考虑增加内存或更换SSD</li></ul>'
+            },
+            {
+                category: 'system',
+                question: '如何创建系统还原点？',
+                answer: '创建系统还原点的步骤：<ul><li>右键点击"此电脑"，选择"属性"</li><li>点击"系统保护"</li><li>在"系统保护"选项卡中，选择系统盘，点击"创建"</li><li>输入还原点描述，点击"创建"</li><li>等待系统创建还原点完成</li></ul>建议在安装重要软件或进行系统更改前创建还原点。'
+            },
+            {
+                category: 'network',
+                question: '无法连接到网络怎么办？',
+                answer: '网络连接问题可以按以下步骤排查：<ul><li>检查物理连接：确保网线插好或WiFi已连接</li><li>重启网络设备：重启路由器、调制解调器</li><li>重置网络适配器：执行netsh winsock reset</li><li>检查IP配置：执行ipconfig /release和ipconfig /renew</li><li>验证DNS设置：尝试使用公共DNS如8.8.8.8</li><li>检查防火墙：确保防火墙没有阻止网络连接</li></ul>'
+            },
+            {
+                category: 'network',
+                question: '远程桌面无法连接怎么办？',
+                answer: '远程桌面连接失败的解决方法：<ul><li>检查网络连接：确保两端网络互通</li><li>确认远程设置：在系统属性中启用远程桌面</li><li>检查防火墙：允许远程桌面通过防火墙</li><li>验证端口：确保3389端口没有被占用</li><li>检查用户权限：确保用户有远程登录权限</li><li>尝试使用IP地址：直接使用IP地址连接</li></ul>'
+            },
+            {
+                category: 'network',
+                question: 'DNS解析失败如何解决？',
+                answer: 'DNS解析问题的解决方法：<ul><li>刷新DNS缓存：执行ipconfig /flushdns</li><li>使用备用DNS：尝试切换到公共DNS服务器</li><li>检查hosts文件：确认hosts文件没有错误条目</li><li>重启DNS服务：重启DNS Client服务</li><li>验证网络连接：确保能ping通DNS服务器</li></ul>常用公共DNS：谷歌8.8.8.8、8.8.4.4；国内114.114.114.114。'
+            },
+            {
+                category: 'network',
+                question: 'WiFi信号弱怎么办？',
+                answer: 'WiFi信号弱可以尝试以下方法：<ul><li>靠近路由器：减少与路由器的距离</li><li>避开干扰：远离微波炉、蓝牙设备等干扰源</li><li>更换信道：选择干扰较少的WiFi信道</li><li>使用中继器：添加WiFi中继器扩展信号</li><li>升级路由器：考虑更换功率更大的路由器</li><li>使用5GHz频段：5GHz干扰更少，速度更快</li></ul>'
+            },
+            {
+                category: 'software',
+                question: '软件安装失败怎么办？',
+                answer: '软件安装失败的常见解决方法：<ul><li>检查安装包完整性：重新下载安装包</li><li>以管理员身份运行：右键选择"以管理员身份运行"</li><li>关闭安全软件：临时禁用杀毒软件</li><li>检查系统兼容性：确认软件支持当前系统版本</li><li>清理残留文件：使用卸载工具彻底清理旧版本</li><li>检查磁盘空间：确保有足够的磁盘空间</li></ul>'
+            },
+            {
+                category: 'software',
+                question: 'Office软件无法打开怎么办？',
+                answer: 'Office无法打开的解决方法：<ul><li>重启Office应用：关闭所有Office程序后重新打开</li><li>修复Office安装：在控制面板中选择修复</li><li>检查许可证：确保Office已正确激活</li><li>禁用加载项：在安全模式下启动Office并禁用问题加载项</li><li>更新Office：安装最新的Office更新</li><li>重建配置文件：创建新的Office配置文件</li></ul>'
+            },
+            {
+                category: 'software',
+                question: '如何卸载顽固软件？',
+                answer: '卸载顽固软件可以尝试以下方法：<ul><li>使用控制面板卸载：在程序和功能中卸载</li><li>使用软件自带卸载程序：运行uninstall.exe</li><li>使用第三方卸载工具：如Revo Uninstaller</li><li>手动删除：删除安装目录和注册表项（谨慎操作）</li><li>重启后再卸载：有时候需要重启系统才能完全卸载</li></ul>卸载前建议备份重要数据。'
+            },
+            {
+                category: 'software',
+                question: '软件兼容性问题如何解决？',
+                answer: '解决软件兼容性问题的方法：<ul><li>设置兼容模式：右键属性→兼容性→选择兼容模式</li><li>以管理员身份运行：勾选"以管理员身份运行"</li><li>安装兼容补丁：联系软件厂商获取补丁</li><li>安装运行时库：确保安装了必要的运行时库</li><li>使用虚拟机：在虚拟机中运行不兼容的软件</li><li>寻找替代软件：考虑使用功能类似的替代软件</li></ul>'
+            },
+            {
+                category: 'peripheral',
+                question: 'USB设备无法识别怎么办？',
+                answer: 'USB设备无法识别的解决方法：<ul><li>更换USB端口：尝试不同的USB端口</li><li>重启电脑：有时候重启可以解决问题</li><li>更新驱动：在设备管理器中更新USB驱动</li><li>检查设备管理器：查看是否有未知设备或黄色感叹号</li><li>使用其他电脑测试：确认是设备问题还是电脑问题</li><li>禁用USB选择性挂起：在电源选项中禁用该功能</li></ul>'
+            },
+            {
+                category: 'peripheral',
+                question: '打印机无法打印怎么办？',
+                answer: '打印机无法打印的解决方法：<ul><li>检查连接：确保打印机已连接并开机</li><li>检查队列：清理打印队列中的失败任务</li><li>重启打印服务：重启Print Spooler服务</li><li>检查纸张和墨盒：确保有纸和墨水/碳粉</li><li>重新添加打印机：删除并重新添加打印机</li><li>更新驱动：安装最新的打印机驱动</li></ul>'
+            },
+            {
+                category: 'peripheral',
+                question: '显示器显示异常怎么办？',
+                answer: '显示器显示异常的解决方法：<ul><li>检查视频线：确保视频线连接牢固</li><li>更换视频线：尝试使用新的视频线</li><li>调整分辨率：设置合适的显示分辨率</li><li>更新显卡驱动：安装最新的显卡驱动</li><li>检查显示器设置：确认显示器输入源正确</li><li>测试其他显示器：确认是显示器还是显卡问题</li></ul>'
+            },
+            {
+                category: 'peripheral',
+                question: '键盘鼠标无法使用怎么办？',
+                answer: '键盘鼠标无法使用的解决方法：<ul><li>检查连接：确保USB接收器或线缆连接正常</li><li>更换电池：无线设备检查电池电量</li><li>重启电脑：有时候重启可以解决问题</li><li>更新驱动：在设备管理器中更新驱动</li><li>测试其他USB端口：确认端口是否正常</li><li>尝试其他键盘鼠标：确认是设备问题还是电脑问题</li></ul>'
+            },
+            {
+                category: 'account',
+                question: '忘记Windows密码怎么办？',
+                answer: '忘记Windows密码可以尝试以下方法：<ul><li>使用密码重置盘：如果之前创建过密码重置盘</li><li>使用Microsoft账户重置：如果使用Microsoft账户登录</li><li>使用管理员账户：如果有其他管理员账户</li><li>使用安装介质：通过Windows安装介质重置密码</li><li>联系IT支持：如果是域账户，联系管理员重置</li></ul>建议定期备份重要数据，并创建密码重置盘。'
+            },
+            {
+                category: 'account',
+                question: '如何提升用户权限？',
+                answer: '提升用户权限的方法：<ul><li>添加到管理员组：将用户添加到本地管理员组</li><li>使用RunAs：临时以管理员身份运行程序</li><li>调整UAC设置：降低用户账户控制级别</li><li>使用组策略：通过组策略配置权限</li><li>联系管理员：如果是域账户，联系域管理员</li></ul>注意：提升权限可能带来安全风险，请谨慎操作。'
+            },
+            {
+                category: 'account',
+                question: '无法访问共享文件夹怎么办？',
+                answer: '无法访问共享文件夹的解决方法：<ul><li>检查网络连接：确保网络正常</li><li>验证共享权限：确认用户有访问权限</li><li>检查防火墙：允许文件和打印机共享</li><li>启用SMB协议：确保SMB协议已启用</li><li>使用正确路径：确认共享路径正确</li><li>重启服务器：重启文件服务器</li></ul>'
+            },
+            {
+                category: 'account',
+                question: '域账户登录失败怎么办？',
+                answer: '域账户登录失败的解决方法：<ul><li>检查网络连接：确保能连接到域控制器</li><li>验证用户名密码：确认用户名密码正确</li><li>检查账户状态：确认账户没有被禁用或过期</li><li>检查域控制器：确认域控制器运行正常</li><li>清理缓存：清理DNS缓存和凭据缓存</li><li>尝试离线登录：如果之前登录过，可以尝试离线登录</li></ul>'
+            }
+        ];
+
+        // ==========================================
+        // 页面初始化
+        // ==========================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initParticles();
+            initCases();
+            initTools();
+            initInspection();
+            initFAQ();
+            initDashboard();
+            initScrollEffects();
+            initNavigation();
+            initFilters();
+        });
+
+        // ==========================================
+        // 粒子背景
+        // ==========================================
+
+        function initParticles() {
+            const canvas = document.getElementById('particlesCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const particleCount = 80;
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 1;
+                    this.speedX = (Math.random() - 0.5) * 0.8;
+                    this.speedY = (Math.random() - 0.5) * 0.8;
+                    this.opacity = Math.random() * 0.5 + 0.2;
+                }
+
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.x < 0) this.x = canvas.width;
+                    if (this.x > canvas.width) this.x = 0;
+                    if (this.y < 0) this.y = canvas.height;
+                    if (this.y > canvas.height) this.y = 0;
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 245, 255, ${this.opacity})`;
+                    ctx.fill();
+                    
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = 'rgba(0, 245, 255, 0.5)';
+                }
+            }
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+
+            function connectParticles() {
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < 150) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(0, 245, 255, ${0.15 - distance / 1000})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(particle => {
+                    particle.update();
+                    particle.draw();
+                });
+
+                connectParticles();
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // ==========================================
+        // 渲染案例
+        // ==========================================
+
+        function initCases() {
+            const grid = document.getElementById('casesGrid');
+            renderCases(casesData);
+        }
+
+        function renderCases(cases) {
+            const grid = document.getElementById('casesGrid');
+            grid.innerHTML = '';
+
+            cases.forEach((caseItem, index) => {
+                const card = document.createElement('div');
+                card.className = `case-card ${index < 3 ? 'visible' : ''}`;
+                card.dataset.category = caseItem.category;
+                card.style.transitionDelay = `${index * 0.1}s`;
+                card.innerHTML = `
+                    <div class="card-glow-effect"></div>
+                    <div class="card-icon">${caseItem.icon}</div>
+                    <h3 class="card-title">${caseItem.title}</h3>
+                    <p class="card-desc">${caseItem.desc}</p>
+                    <div class="card-tags">
+                        ${caseItem.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                    <div class="card-hover-content">
+                        ${caseItem.content}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // 使用Intersection Observer实现滚动动画
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.case-card').forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        // ==========================================
+        // 渲染工具
+        // ==========================================
+
+        function initTools() {
+            const grid = document.getElementById('toolsGrid');
+            
+            toolsData.forEach((toolGroup, index) => {
+                const card = document.createElement('div');
+                card.className = 'tool-card';
+                card.innerHTML = `
+                    <div class="tool-header">
+                        <span class="tool-icon">${toolGroup.icon}</span>
+                        <h3>${toolGroup.title}</h3>
+                    </div>
+                    <div class="tool-list">
+                        ${toolGroup.items.map(item => `
+                            <div class="tool-item">
+                                <span class="tool-name">${item.name}</span>
+                                <span class="tool-desc">${item.desc}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // 工具卡片滚动动画
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.tool-card').forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        // ==========================================
+        // 渲染巡检规范
+        // ==========================================
+
+        function initInspection() {
+            const grid = document.getElementById('inspectionGrid');
+            
+            inspectionData.forEach((inspection, index) => {
+                const card = document.createElement('div');
+                card.className = 'inspection-card';
+                card.innerHTML = `
+                    <div class="inspection-icon">${inspection.icon}</div>
+                    <h3>${inspection.title}</h3>
+                    <div class="inspection-list">
+                        ${inspection.items.map(item => `
+                            <div class="inspection-item">
+                                <span class="check-icon">✓</span>
+                                <span>${item}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // 巡检卡片滚动动画
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.inspection-card').forEach(card => {
+                observer.observe(card);
+            });
+        }
+
+        // ==========================================
+        // 滚动效果
+        // ==========================================
+
+        function initScrollEffects() {
+            const navbar = document.getElementById('navbar');
+            
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+        }
+
+        // ==========================================
+        // 导航栏
+        // ==========================================
+
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                    
+                    const sectionId = link.dataset.section;
+                    const section = document.getElementById(sectionId);
+                    if (section) {
+                        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // 案例筛选
+        // ==========================================
+
+        function initFilters() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const category = btn.dataset.category;
+                    
+                    if (category === 'all') {
+                        renderCases(casesData);
+                    } else {
+                        const filtered = casesData.filter(c => c.category === category);
+                        renderCases(filtered);
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // FAQ模块
+        // ==========================================
+
+        function initFAQ() {
+            renderFAQ(faqData);
+            initFAQFilters();
+        }
+
+        function renderFAQ(faqItems) {
+            const container = document.getElementById('faqContent');
+            container.innerHTML = '';
+
+            faqItems.forEach((item, index) => {
+                const faqItem = document.createElement('div');
+                faqItem.className = 'faq-item';
+                faqItem.dataset.category = item.category;
+                faqItem.innerHTML = `
+                    <div class="faq-question">
+                        <span>${item.question}</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">${item.answer}</div>
+                `;
+                container.appendChild(faqItem);
+
+                // 添加点击展开/收起功能
+                const question = faqItem.querySelector('.faq-question');
+                const answer = faqItem.querySelector('.faq-answer');
+                const toggle = faqItem.querySelector('.faq-toggle');
+
+                question.addEventListener('click', () => {
+                    answer.classList.toggle('active');
+                    toggle.classList.toggle('rotated');
+                });
+
+                // 添加滚动动画
+                setTimeout(() => {
+                    faqItem.classList.add('visible');
+                }, index * 50);
+            });
+        }
+
+        function initFAQFilters() {
+            const categoryBtns = document.querySelectorAll('.faq-category-btn');
+            
+            categoryBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    categoryBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const category = btn.dataset.faqCategory;
+                    
+                    if (category === 'all') {
+                        renderFAQ(faqData);
+                    } else {
+                        const filtered = faqData.filter(f => f.category === category);
+                        renderFAQ(filtered);
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // 系统监控仪表盘
+        // ==========================================
+
+        function initDashboard() {
+            simulateSystemMetrics();
+            initNetworkChart();
+            startUptimeCounter();
+        }
+
+        // 模拟系统指标数据
+        function simulateSystemMetrics() {
+            let cpuValue = 25;
+            let memValue = 45;
+            let diskValue = 68;
+            
+            const updateMetrics = () => {
+                // CPU模拟波动
+                cpuValue = Math.max(15, Math.min(90, cpuValue + (Math.random() - 0.5) * 10));
+                // 内存模拟波动
+                memValue = Math.max(30, Math.min(80, memValue + (Math.random() - 0.5) * 5));
+                // 磁盘缓慢增长
+                diskValue = Math.min(95, diskValue + Math.random() * 0.01);
+                
+                // 更新CPU
+                document.getElementById('cpuValue').textContent = Math.round(cpuValue) + '%';
+                document.getElementById('cpuProgress').style.width = cpuValue + '%';
+                document.getElementById('cpuTemp').textContent = '温度: ' + Math.round(35 + cpuValue * 0.5) + '°C';
+                
+                // 更新内存
+                document.getElementById('memValue').textContent = Math.round(memValue) + '%';
+                document.getElementById('memProgress').style.width = memValue + '%';
+                document.getElementById('memUsed').textContent = '已用: ' + Math.round(memValue * 0.32) + ' GB';
+                
+                // 更新磁盘
+                document.getElementById('diskValue').textContent = Math.round(diskValue) + '%';
+                document.getElementById('diskProgress').style.width = diskValue + '%';
+                document.getElementById('diskFree').textContent = '可用: ' + Math.round((100 - diskValue) * 5.12) + ' GB';
+                
+                // 更新网络流量
+                const upload = Math.round(Math.random() * 500 + 50);
+                const download = Math.round(Math.random() * 1000 + 100);
+                const latency = Math.round(Math.random() * 50 + 10);
+                
+                document.getElementById('uploadSpeed').textContent = upload + ' KB/s';
+                document.getElementById('downloadSpeed').textContent = download + ' KB/s';
+                document.getElementById('networkLatency').textContent = latency + ' ms';
+                
+                // 更新环形进度条样式
+                document.getElementById('cpuRing').style.setProperty('--ring-progress', cpuValue + '%');
+                document.getElementById('memRing').style.setProperty('--ring-progress', memValue + '%');
+                document.getElementById('diskRing').style.setProperty('--ring-progress', diskValue + '%');
+                
+                // 更新图表
+                updateNetworkChart(download);
+            };
+            
+            // 初始更新
+            updateMetrics();
+            
+            // 每秒更新
+            setInterval(updateMetrics, 1000);
+        }
+
+        // 网络流量图表
+        let chartCanvas, chartCtx, chartData = [];
+        
+        function initNetworkChart() {
+            chartCanvas = document.getElementById('networkChart');
+            chartCtx = chartCanvas.getContext('2d');
+            
+            // 设置canvas尺寸
+            const rect = chartCanvas.parentElement.getBoundingClientRect();
+            chartCanvas.width = rect.width;
+            chartCanvas.height = rect.height;
+            
+            // 初始化数据
+            for (let i = 0; i < 30; i++) {
+                chartData.push(Math.random() * 500 + 100);
+            }
+            
+            drawChart();
+            
+            // 响应窗口大小变化
+            window.addEventListener('resize', () => {
+                const rect = chartCanvas.parentElement.getBoundingClientRect();
+                chartCanvas.width = rect.width;
+                chartCanvas.height = rect.height;
+                drawChart();
+            });
+        }
+        
+        function updateNetworkChart(value) {
+            chartData.push(value);
+            if (chartData.length > 30) {
+                chartData.shift();
+            }
+            drawChart();
+        }
+        
+        function drawChart() {
+            if (!chartCtx) return;
+            
+            const width = chartCanvas.width;
+            const height = chartCanvas.height;
+            
+            // 清空画布
+            chartCtx.clearRect(0, 0, width, height);
+            
+            // 绘制网格线
+            chartCtx.strokeStyle = 'rgba(0, 245, 255, 0.1)';
+            chartCtx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = (height / 4) * i;
+                chartCtx.beginPath();
+                chartCtx.moveTo(0, y);
+                chartCtx.lineTo(width, y);
+                chartCtx.stroke();
+            }
+            
+            // 绘制曲线
+            const maxValue = Math.max(...chartData);
+            const stepX = width / (chartData.length - 1);
+            
+            chartCtx.beginPath();
+            chartCtx.strokeStyle = 'rgba(0, 245, 255, 0.8)';
+            chartCtx.lineWidth = 2;
+            chartCtx.shadowColor = 'rgba(0, 245, 255, 0.5)';
+            chartCtx.shadowBlur = 5;
+            
+            chartData.forEach((value, index) => {
+                const x = index * stepX;
+                const y = height - (value / maxValue) * height * 0.8 - height * 0.1;
+                
+                if (index === 0) {
+                    chartCtx.moveTo(x, y);
+                } else {
+                    chartCtx.lineTo(x, y);
+                }
+            });
+            chartCtx.stroke();
+            chartCtx.shadowBlur = 0;
+            
+            // 绘制渐变填充
+            const gradient = chartCtx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, 'rgba(0, 245, 255, 0.3)');
+            gradient.addColorStop(1, 'rgba(0, 245, 255, 0)');
+            
+            chartCtx.lineTo(width, height);
+            chartCtx.lineTo(0, height);
+            chartCtx.closePath();
+            chartCtx.fillStyle = gradient;
+            chartCtx.fill();
+            
+            // 绘制最后一个点
+            const lastX = (chartData.length - 1) * stepX;
+            const lastY = height - (chartData[chartData.length - 1] / maxValue) * height * 0.8 - height * 0.1;
+            
+            chartCtx.beginPath();
+            chartCtx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+            chartCtx.fillStyle = '#00f5ff';
+            chartCtx.shadowColor = '#00f5ff';
+            chartCtx.shadowBlur = 10;
+            chartCtx.fill();
+            chartCtx.shadowBlur = 0;
+        }
+
+        // 运行时间计数器
+        function startUptimeCounter() {
+            let seconds = 0;
+            
+            const updateUptime = () => {
+                seconds++;
+                
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                
+                document.getElementById('uptime').textContent = 
+                    String(hours).padStart(2, '0') + ':' +
+                    String(minutes).padStart(2, '0') + ':' +
+                    String(secs).padStart(2, '0');
+            };
+            
+            setInterval(updateUptime, 1000);
+        }
+    </script>
+</body>
+</html>
